@@ -1,0 +1,1196 @@
+---
+title: "Final Comprehensive Results"
+author: "Hannah Damico"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(tidyverse)
+library(kableExtra)
+library(CarletonStats)
+library(emmeans)
+library(tidyverse)
+library(kableExtra)
+library(corrplot)
+library(MASS)
+library(ordinal)
+library(modelr)
+library(broom)
+library(sfsmisc)
+library(readr)
+library(sgpv)
+```
+
+# {.tabset}
+
+## Across Both Studies
+
+
+**Vial trick sample:** a small vial is place in reagent bottle to offset the dead volume required to a primary antibody fillable bottle on our automated IHC stainer
+ 
+**Full volume sample:** contains about $600 \mu L$ of dead volume
+ 
+**Experiment:** DAB stain TMA slides and assess for differences between "vial trick" and full volume samples (control)
+ 
+**Measure:** Our outcome of interest is the H-score (“Histo-score”) from image data of DAB stained TMA slides, 'where the intensity of staining is multiplied by the percentage (P) of cells staining negative (0), weak (1+), moderate (2+), and strong (3+) in the following equation, giving an analytical range for 0 to 300.14)' 
+<span style="color: blue;"> [5 cited in 6] </span>. Due to evidence of non-normality, we transformed the H-score via the method below:
+
+                                 transformed h-score =  log10(`H-score` + 0.1*min_h)
+
+Where min_h = the minimum non-zero h-score
+
+**Methods:**
+
+Using the transformed H-score value, we fit a robust linear model (via MASS_7.3-65) adjusted for the interaction between tissue type and Full vs. Vial group. We followed with an ordinary least squares model adjusted for the same covariates to assess model performance - this performed well via QQplot results, but did identify potential influential outliers. For this reason, we feel confident that the robust linear model appropriately accommodates for these outliers through its iteratively re-weighted least squares method [2]. We applied the Benjamini Hocheburg multiple test correction to p-values to account for potential positives when assessing comparisons across the two groups (full vs. vial) for 20 (21 in premier lab data) different tissue types [1]. Both unadjusted and adjusted p-values (FDR) are reported. 
+
+Note:
+Positive estimate: the other group has a higher H-score than Full.
+Negative estimate: the other group has a lower H-score than Full.
+
+<span style="color: blue;">
+**VAI TMA SLIDE Results:** 
+The model indicated a statistically significant difference in H-score for D-4 colon tissue between the vial trick and full volume groups (FDR < 0.0001). After back-transformation, the estimated offset-adjusted H-score was 3.37 times higher in the vial trick group than in the full volume reference group, corresponding to an approximately 237% increase. P-values were adjusted using the Benjamini–Hochberg procedure to control the false discovery rate across tissue types.</span>
+
+![](/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/plots_20260907/vai_errorplot2.png)
+
+<span style="color: blue;">
+**PREMIER LAB RESULTS:** 
+The results of our models indicated a statistically significant difference in H-score for C-2 tissue between the vial trick and full volume groups (FDR = 0.001). The estimated offset-adjusted H-score in the vial trick group was 0.57 times that of the full volume group, corresponding to an approximately 43% decrease. Equivalently, the estimated H-score in the full volume group was approximately 1.75 times—or 75% higher than—that of the vial trick group. P-values were adjusted using the Benjamini–Hochberg procedure to control the false discovery rate across tissue types.</span>
+<span style="color: blue;">
+Notes on results: we can observe via adj. P-values that there are few statistically significant differences between groups for our cancer types. It is important to also note that the FCs observed are all close to 1, indicating that transformed* h-score values show low to/no meaningful difference between groups. The closer to 1 that our FC is, the more similar our groups are. ALSO NOTE that we have *not* tested for equivalence with these tests, so it is not appropriate to conclude that h-scores* across groups are *equivalent*. </span>
+
+![](/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/plots_20260907/premier_lab_errorplot.png)
+
+
+<span style="color: blue;">
+**Ad Hoc testing**
+Second-generation p-values (SGPVs) were calculated to complement the FDR-adjusted p-values by incorporating a prespecified threshold for practical significance. Changes smaller than 1.2-fold in either direction—that is, between a 1.2-fold decrease and a 1.2-fold increase—were considered practically null. On the log10 scale used in the model, this corresponded to a null interval of approximately [−0.079, 0.079]. The SGPV results were consistent with the FDR-adjusted p-values: D-4 tissue samples processed by VAI and C-2 tissue samples processed by Premier Labs demonstrated statistically significant and meaningfully non-null differences between the standard and modified vial-loading techniques (SGPV = 0; FDR < 0.05). </span>
+<span style="color: blue;">
+In an exploratory post-hoc analysis, the two one-sided tests (TOST) procedure was used to assess equivalence between the standard and modified vial-loading techniques (vial trick; Lakens et al. [3]). The equivalence bounds represented a maximum allowable difference of 1.2-fold in either direction.</span>
+<span style="color: blue;">
+The TOST analysis did not establish equivalence between the standard and modified vial-loading techniques for the tested comparisons (BH-adjusted TOST p-values > 0.05). This indicates insufficient evidence to conclude equivalence rather than evidence that the two techniques are nonequivalent.</span>
+
+**Citations::**         
+
+[1] Chen SY, Feng Z, Yi X. A general introduction to adjustment for multiple comparisons. J Thorac Dis. 2017 Jun;9(6):1725-1729. doi: 10.21037/jtd.2017.05.34. PMID: 28740688; PMCID: PMC5506159.        
+
+[2] Introduction to SAS. UCLA: Statistical Consulting Group. 
+from https://stats.oarc.ucla.edu/sas/modules/introduction-to-the-features-of-sas/ (accessed June 2, 2026).  
+<span style="color: blue;">
+[3] Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355-362. https://doi.org/10.1177/1948550617697177 </span>
+
+<span style="color: blue;">
+[4] Lakens, D., & Delacre, M. (2018, August 28). Equivalence Testing and the Second Generation P-Value. https://doi.org/10.31234/osf.io/7k6ay </span>
+
+<span style="color: blue;">
+[5]  McCarty KS, Szabo E, Flowers JL, et al. Use of a monoclonal anti-estrogen receptor antibody in the immunohistochemical evaluation of human tumors. Cancer Res. 1986;46:4244s–4248s.</span>
+
+<span style="color: blue;">
+[6] Price P, Ganugapati U, Gatalica Z, Kakadekar A, Macpherson J, Quenneville L, Rees H, Slodkowska E, Suresh J, Yu D, Lim HJ, Torlakovic EE. Reinventing Nuclear Histo-score Utilizing Inherent Morphologic Cutoffs: Blue-brown Color H-score (BBC-HS). Appl Immunohistochem Mol Morphol. 2023 Aug 1;31(7):500-506. doi: 10.1097/PAI.0000000000001095. Epub 2023 Jan 10. PMID: 36625446; PMCID: PMC10396076. </span>   
+
+<span style="color: blue;">
+[7] Venables WN, Ripley BD (2002). Modern Applied Statistics with S, Fourth edition. Springer, New York. ISBN 0-387-95457-0, https://www.stats.ox.ac.uk/pub/MASS4/.</span>
+
+
+
+
+## VAI TMA SLIDES {.tabset}
+
+### Results
+
+**Vial trick sample:** a small vial is place in reagent bottle to offset the dead volume required to a primary antibody fillable bottle on our automated IHC stainer
+ 
+**Full volume sample:** contains about $600 \mu L$ of dead volume
+ 
+**Experiment:** DAB stain TMA slides and assess for differences between "vial trick" and full volume samples (control)
+ 
+**Measure:** Use H-score from image data of DAB stained TMA slides 
+(“Histo-score” (H-score), where the intensity of staining is multiplied by the percentage (P) of cells staining negative (0), weak (1+), moderate (2+), and strong (3+) in the following equation, giving an analytical range for 0 to 300.14) [3 cited in 4]
+Note: Due to evidence of non-normality, we transformed the H-score via the method below:
+
+                                 transformed h-score = log10(`H-score` + 0.1*min_h)
+
+Where min_h = the minimum non-zero h-score
+
+**Methods:**
+
+Using the transformed H-score value, we fit a robust linear model (via MASS_7.3-65) adjusted for the interaction between tissue type and Full vs. Vial group. We followed with an ordinary least squares model adjusted for the same covariates to assess model performance - this performed well via QQplot results, but did identify potential influential outliers. For this reason, we feel confident that the robust linear model appropriately accommodates for these outliers through its iteratively re-weighted least squares method [2]. We applied the Benjamini Hocheburg multiple test correction to p-values to account for potential positives when assessing comparisons across the two groups (full vs. vial) for 20 (21 in premier lab data) different tissue types [1]. Both unadjusted and adjusted p-values (FDR) are reported. 
+
+
+**Results:** 
+The results of our model indicate a statistically significant difference in transformed* h-score for colon tissue type D-4 when comparing the vial trick group to the full volume group (reference group) (FDR < 0.0001). In D-4 tissue, we observe about a 69% increase (1.7 fold change difference) in transformed h-score for the vial group compared to the full volume group, note that this is after a Benjamini Hochberg false discovery rate correction for multiple testing across many tissue types. 
+
+
+
+**Citations::**         
+
+[1] Chen SY, Feng Z, Yi X. A general introduction to adjustment for multiple comparisons. J Thorac Dis. 2017 Jun;9(6):1725-1729. doi: 10.21037/jtd.2017.05.34. PMID: 28740688; PMCID: PMC5506159.        
+
+[2] Introduction to SAS. UCLA: Statistical Consulting Group. 
+from https://stats.oarc.ucla.edu/sas/modules/introduction-to-the-features-of-sas/ (accessed June 2, 2026).    
+
+[3]  McCarty KS, Szabo E, Flowers JL, et al. Use of a monoclonal anti-estrogen receptor antibody in the immunohistochemical evaluation of human tumors. Cancer Res. 1986;46:4244s–4248s.      
+
+[4] Price P, Ganugapati U, Gatalica Z, Kakadekar A, Macpherson J, Quenneville L, Rees H, Slodkowska E, Suresh J, Yu D, Lim HJ, Torlakovic EE. Reinventing Nuclear Histo-score Utilizing Inherent Morphologic Cutoffs: Blue-brown Color H-score (BBC-HS). Appl Immunohistochem Mol Morphol. 2023 Aug 1;31(7):500-506. doi: 10.1097/PAI.0000000000001095. Epub 2023 Jan 10. PMID: 36625446; PMCID: PMC10396076.    
+
+[5] Venables WN, Ripley BD (2002). Modern Applied Statistics with S, Fourth edition. Springer, New York. ISBN 0-387-95457-0, https://www.stats.ox.ac.uk/pub/MASS4/.
+
+
+
+```{r warning = FALSE, message = FALSE}
+setwd("/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423")
+model_data <- readRDS("data/model_data.rds")
+# mod_robust_transformed <- readRDS("results-20251210/mod_robust_transformed.rds")
+```
+
+
+```{r}
+model_data$Group <- relevel(model_data$Group, ref = "Full")
+mod_robust_transformed <- rlm(log10_minhscore~ Name*Group, data = model_data)
+
+confs_vai <- data.frame(confint(emmeans::emmeans(mod_robust_transformed, trt.vs.ctrl ~ Group|Name)$contrasts))[,6:7]
+
+```
+
+```{r}
+sv_res_vai <- data.frame(emmeans::emmeans(mod_robust_transformed, trt.vs.ctrl ~ Group|Name)$contrasts) 
+sv_res_vai <- cbind(sv_res_vai, confs_vai)
+
+sgpv_res_vai <- with(
+  sv_res_vai,
+  sgpv::sgpvalue(
+    est.lo  = asymp.LCL,
+    est.hi  = asymp.UCL,
+    null.lo = log10(1 / 1.2),
+    null.hi = log10(1.2)
+  )
+)
+# log10(c(1 / 1.2, 1.2))
+# -0.07918125  0.07918125
+# 10^c(-0.07918125, 0.07918125) 0.8333333 1.2000000
+sv_res_vai <- sv_res_vai %>%
+  dplyr::mutate(
+    FC         = 10^estimate,
+    FC_lower   = 10^asymp.LCL,
+    FC_upper   = 10^asymp.UCL,
+    FDR        = p.adjust(p.value, method = "BH"),
+    SGPV       = sgpv_res_vai$p.delta
+  ) %>%
+  arrange(FDR) %>%
+  dplyr::select(-c(df, z.ratio)) %>%
+  relocate(
+    contrast, Name, estimate, FC,
+    asymp.LCL, asymp.UCL,
+    FC_lower, FC_upper,
+    SE, p.value, FDR, SGPV
+  )
+```
+
+
+
+```{r}
+# rounding
+sv_res_vai[3:ncol(sv_res_vai)] <- round(sv_res_vai[3:ncol(sv_res_vai)], 3)
+sv_res_vai <- sv_res_vai
+sv_res_vai %>% kbl() %>%  kable_classic_2(full_width = F)
+
+```
+
+### Transformed h-score plots
+
+```{r }
+# model_data %>% group_by(Tissue_Type) %>% 
+#   mutate(split = ifelse(mean(log10_minhscore) > 0, "Mean > 0", " Mean < 0")) %>%
+#   ggplot(aes(y = log10_minhscore, x = Tissue_Type, color = Group)) +
+#   geom_point(shape = 1, size = 3) +
+#   theme_bw() + facet_grid(. ~ split, scales = "free")
+
+lapply(unique(model_data$Tissue_Type), function(tt){
+  model_data  %>%  filter(Tissue_Type == tt) %>% 
+  ggplot(aes(log10_minhscore, x = Tissue_Type, color = Group)) + 
+  geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+  geom_boxplot(width = 0.2, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) + 
+  theme_bw() + 
+  labs(title = paste(tt))
+})
+
+```
+
+
+
+### Raw h-score plots
+
+```{r}
+lapply(unique(model_data$Tissue_Type), function(tt){
+  model_data  %>%  filter(Tissue_Type == tt) %>% 
+  ggplot(aes(`H-score`, x = Tissue_Type, color = Group)) + 
+  geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+  geom_boxplot(width = 0.2, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) + 
+  theme_bw() + 
+  labs(title = paste(tt))
+})
+
+```
+
+### Table of Raw H-scores
+
+```{r message = F}
+library(kableExtra)
+raw_table <- model_data %>%
+  dplyr::select(Tissue_Type, `H-score`) %>%
+  group_by(Tissue_Type) %>%  summarize(
+    Mean = mean(`H-score`),
+    Variance = var(`H-score`),
+    Median = median(`H-score`),
+    IQR = IQR(`H-score`),
+    Range = paste0("[", round(min(`H-score`), 2), ", ", round(max(`H-score`), 2), "]"
+    ))
+                                       
+raw_table[2:5] <- round(raw_table[2:5], 2)
+
+# write.csv(raw_table,"~/bbc-research/TURL_vial_trick_VBCS-1423/for_martha_0415/vai_kbl_table.csv", row.names = F)
+
+kbl_table <- raw_table %>% kbl(caption = "Raw H-Scores Across Tissue Types") %>%  kable_classic_2(full_width = F)
+
+# saveRDS(kbl_table, "~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_kbl_table.rds")
+
+kbl_table
+```
+
+
+### Colon D-4 Specific Plots
+
+```{r}
+model_data %>% filter(Tissue_Type %in% c("D-4")) %>%  
+  ggplot(aes(log10_minhscore, x = Tissue_Type, color = Group)) + 
+  geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+  geom_boxplot(width = 0.4, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) + 
+  theme_bw() + 
+  labs(title = "Colon Tissue - D-4")
+
+# model_data %>% filter(Tissue_Type %in% c("D-1", "D-4", "D-3")) %>%  
+#   ggplot(aes(log10_minhscore, x = Group, color = Tissue_Type)) + 
+#   geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+#       geom_boxplot(width = 0.4, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) +
+#   theme_bw() + 
+#   labs(title = "Colon Tissue - D-4")
+# 
+# model_data %>% filter(Tissue_Type %in% c("D-1", "D-4", "D-3")) %>%  
+#   ggplot(aes(log10_minhscore, x = Tissue_Type, color = Group)) + 
+#   geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+#   geom_boxplot(width = 0.4, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) + 
+#   theme_bw() + 
+#   labs(title = "Colon Tissue - D-4")
+
+
+```
+
+
+
+### Number (+/-) plots
+
+Create barplots that show number positive (+1, +2, and +3 breakdown) and number negative out of total 
+
+per structure might be hard because we have SO many structures, but we’ll see. Start from somewhere
+
+```{r}
+md <- model_data %>% group_by(Group, Image, Name, `Object ID`) %>% mutate(Num_Positive = sum(`Num 1+`, `Num 2+`, `Num 3+`)) %>%  relocate(Num_Positive)
+```
+
+
+```{r}
+md_m <- md %>%
+  dplyr::select(Group, Image, Name, `Num Detections`, colnames(md)[11:15], Num_Positive)
+# write_csv(md_m, "/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/for_martha_0415/vai_pos_neg_data_WIDE.csv")
+
+md_m2 <- reshape2::melt(md_m, id = c("Group", "Image", "Name", "Num Detections", "Object ID"))
+# table(md_m2$variable)
+```
+
+```{r}
+library(paletteer)
+cols <- paletteer::paletteer_d("lisa::FridaKahlo")
+cols2 <- paletteer::paletteer_d("beyonce::X6")
+cols3 <- paletteer::paletteer_d("calecopal::lupinus")
+```
+
+
+```{r}
+md_m2 %>% filter(variable != "Num_Positive") %>% 
+ ggplot() +
+  geom_bar(aes(variable, value, fill = variable), stat = "identity") +
+  theme_bw() +
+  labs(title = "All Groups (Full + Vial)", x = "") + 
+  scale_fill_manual(values=cols2)
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/all_groups.png", width = 7, height = 4)
+##
+
+```
+
+
+
+```{r}
+md_m2 %>% filter(variable %in% c("Num_Positive", "Num Negative")) %>%
+  ggplot(aes(fill = variable, y = value, variable)) +
+  geom_bar(position = "dodge", stat = "identity") +
+  theme_bw() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.title.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )  +
+  scale_fill_manual(values = cols) + labs(y = "", title = "ASK KRISTIN FOR TITLE IDEAS")
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/all_pos_neg_dodge.png", width = 7, height = 4)
+```
+
+
+
+```{r}
+md_m2 %>% filter(variable %in% c("Num_Positive", "Num Negative")) %>%
+  ggplot(aes(fill = variable, y = value, x = 0)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.title.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )  +
+  scale_fill_manual(values = cols) + labs(y = "", title = "ASK KRISTIN FOR TITLE IDEAS") +
+  scale_y_continuous(labels = scales::percent_format())
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/all_pos_neg.png", width = 7, height = 4)
+```
+
+```{r}
+md_m2 %>% filter(variable %in% c("Num_Positive", "Num Negative")) %>%
+  ggplot(aes(fill = variable, y = value, x = Group)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(
+    axis.title.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )  +
+  scale_fill_manual(values = cols) + labs(y = "", title = "ASK KRISTIN FOR TITLE IDEAS") +
+  scale_y_continuous(labels = scales::percent_format())
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/grouped_pos_neg.png", width = 7, height = 4)
+```
+
+```{r}
+
+#
+md_m2 %>% filter(variable %in% c("Num_Positive", "Num Negative")) %>% 
+ggplot(aes(fill = variable, y = value, x = Image)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(y = "%", x = "\nImage")  + 
+  scale_fill_manual(values = cols) +
+  scale_y_continuous(labels = scales::percent_format())
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/byimg_pos_neg.png", width = 7, height = 4)
+
+```
+
+
+```{r}
+# Stacked
+md_m2 %>%  filter(variable != "Num_Positive") %>% 
+ggplot(aes(fill=variable, y=value, x = Group)) + 
+    geom_bar(position="fill", stat="identity") + theme_bw()  + 
+  scale_fill_manual(values = cols) + labs(y = "", x = "", title = "ASK KRISTIN") +
+  scale_y_continuous(labels = scales::percent_format())
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/grouped_3pos_neg.png", width = 7, height = 4)
+```
+
+
+```{r}
+# 
+md_m2 %>%  filter(variable != "Num_Positive")  %>% 
+ggplot(aes(fill = variable, y = value, x = Image)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = cols) + labs(x = "\n Image", y = "") +
+scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(.~Group, scales = "free")
+
+
+# 
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/byimg_3pos_neg_faceted.png", width = 7, height = 4)
+```
+
+```{r fig.width=14, fig.height=5, eval = F}
+# 
+md_m2 %>%  filter(variable != "Num_Positive")  %>% 
+  mutate(Group2 = interaction(Group, variable, sep = "-")) %>% 
+ggplot(aes(fill = Group2, y = value, x = Name)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = c(cols, cols2)) + labs(x = "\n", y = "") +
+scale_y_continuous(labels = scales::percent_format()) # +
+# facet_grid(.~Group, scales = "free")
+
+
+
+md_m2 %>%  filter(Name == "D-4")  %>% 
+ggplot(aes(fill = variable, y = value, x = Group)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = c(cols, cols2)) + labs(x = "\n Tissue", y = "") +
+scale_y_continuous(labels = scales::percent_format()) 
+
+
+md_m2 %>%  filter(variable != "Num_Positive")  %>%
+ggplot(aes(fill = variable, y = value, x = Name)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  +
+  scale_fill_manual(values = c(cols, cols2)) + labs(x = "\n Tissue", y = "") +
+scale_y_continuous(labels = scales::percent_format()) +
+facet_grid(.~Group, scales = "free")
+
+# 
+
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/byimg_3pos_neg_faceted.png", width = 7, height = 4)
+```
+
+
+```{r}
+# 
+md_m2 %>%  filter(variable != "Num_Positive")  %>% 
+ggplot(aes(fill = variable, y = value, x = Name)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = cols) + labs(x = "\n Tissue Type", y = "") +
+scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(.~Group, scales = "free")
+
+
+# 
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/byimg_3pos_neg_by_tissue.png", width = 12, height = 3)
+
+```
+
+```{r}
+unique(md_m2$variable)
+```
+
+
+```{r fig.width=20, fig.height=5}
+
+cols_spec <- rev(c("#92BADE", "#7464D9", "black", "gray"))
+md_m2$variable <- factor(md_m2$variable, levels = c("Num Negative", "Num 1+", "Num 2+","Num 3+", "Num_Positive"))
+# "#92BADE", "#8577E6",
+md_m2 %>%  filter(variable != "Num_Positive") %>%
+  mutate(pasted_groups = paste(Name, "-", Group)) %>%
+  ggplot(aes(fill = variable, y = value, x = Group)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_classic(16) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_blank(),
+    strip.text = element_text(size = 14, face = "bold")
+  )  +
+  scale_fill_manual(values = cols_spec) + labs(x = "\n Tissue Type", y = "") +
+  scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(. ~ Name, scales = "free") +
+  labs(title = "VAI Lab Results")
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/final_3pos_neg_plots/VAI_byimg_3pos_neg_by_tissue-PASTED2.pdf", width = 18, height = 4)
+```
+
+
+```{r}
+# 
+md_m2 %>%  filter(variable %in% c("Num_Positive", "Num Negative"))  %>% 
+ggplot(aes(fill = variable, y = value, x = Name)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = cols) + labs(x = "\n Tissue Type", y = "") +
+scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(.~Group, scales = "free")
+
+
+# 
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/byimg_pos_neg_by_tissue.png", width = 12, height = 3)
+```
+
+
+
+```{r}
+#
+md_m2 %>% filter(variable %in% c("Num_Positive", "Num Negative")) %>% 
+ggplot(aes(fill = variable, y = value, x = Image)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "", y = "") +
+  facet_grid(.~Group, scales = "free")  + 
+  scale_fill_manual(values = cols) + 
+  scale_y_continuous(labels = scales::percent_format())
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/results-20251210/byimg_3pos_neg_facet.png", width = 7, height = 4)
+
+```
+
+
+- can we treat D-4 as an outlier, can we show this tissue is an outlier compared to other colon tissue
+
+
+### Session Info
+
+```{r}
+sessionInfo()
+```
+
+
+
+## PREMIER LAB {.tabset}
+
+```{r}
+# clear enviroment: 
+# no longer have to do this as of 09/08/2026
+# rm(list = ls())
+```
+
+```{r message=FALSE, warning=FALSE}
+setwd("/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/liz-project")
+## read in premier data
+model_data <- readRDS("/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_model_data.rds")
+final_data <- readRDS("/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_final_data.rds")
+```
+
+
+### Results
+
+Liz Chlipala Premier Laboritories, LLC, reproduced the experiment performed that VAI's PBMC group ran (Lisa Turner).
+
+Comments from Liz:
+
+We ran the Ki-67 and had a problem with one of the slides not staining.  The slide that wasn't stained was the one associated with Vial #3.  The machine sensed that there was enough fluid and it shows that it drew up 300ul and deposited it onto the slide, but no fluid was actually drawn up.  Vial #3 still has 450ul in the vial. The autostainer showed no codes or any problems at all.
+We are currently scanning the slides and will let you know when those are ready to be viewed.
+We did try using the Coring vials at one time but had problems with all stains using them staining lighter than previous stains.  We now use Eppendorf vials and they seem to be working very well, with no staining differences.
+ 
+My thoughts are to move forward with the same test using the Eppendorf vials compared again at both labs. Anything that should be considered before moving forward with this idea?
+
+-------------------------------------
+**Comments from statistician: **
+This data is highly variable. Methods were repeated from the first primary analysis that used VAI's TMA core slides. We fit an ordinary least squares model with the same covariates to assess model performance - this performed well via QQplot results, but did identify potential influential outliers. For this reason, we feel confident that the robust linear model appropriately accommodates for these outliers through its iteratively re-weighted least squares method. 
+
+Robust regression resource:
+https://stats.oarc.ucla.edu/r/dae/robust-regression/
+
+-------------------------------------
+
+**Vial trick sample:** a small vial is place in reagent bottle to offset the dead volume required to a primary antibody fillable bottle on our automated IHC stainer
+ 
+**Full volume sample:** contains about $600 \mu L$ of dead volume
+ 
+**Experiment:** DAB stain TMA slides and assess for differences between "vial trick" and full volume samples (control)
+ 
+**Measure:** Use H-score from image data of DAB stained TMA slides 
+(“Histo-score” (H-score), where the intensity of staining is multiplied by the percentage (P) of cells staining negative (0), weak (1+), moderate (2+), and strong (3+) in the following equation, giving an analytical range for 0 to 300.14) (https://pmc.ncbi.nlm.nih.gov/articles/PMC10396076/#R14)
+Note: Due to evidence of non-normality, we transformed the H-score via the method below:
+
+                     transformed h-score = log10(`H-score` + 0.1*min_h)
+
+Where min_h = the minimum non-zero h-score
+
+<span style="color:green">
+The results of our models indicate a statistically significant increase in transformed H-Score for the full group compared to the vial group in the C-2 Tissue Type (FC = 1.27, FDR < 0.05). We observe that the full group for the C-2 tissue displays an approx. increase in transfomred h-score of ≈ 27% compared to the vial group. Note that p-values were adjusted via Benjamini Hochberg false discovery rate for multiple testing across many tissue types. </span>
+<span style="color:green">
+Notes on results: we can observe via adj. P-values that there are few statistically signficant differences between groups for our cancer types. It is important to also note that the FCs observed are all close to 1, indicating that transformed* h-score values show low to/no meaningful difference between groups. The closer to 1 that our FC is, the more similar our groups are. ALSO NOTE that we have *not* tested for equivalence with these tests, so it is not appropriate to conclude that h-scores* across groups are *equivalent*. </span>
+
+
+```{r}
+model_data$Group <- relevel(model_data$Group, ref = "Full")
+mod_robust_transformed <- rlm(log10_minhscore~ Name*Group, data = model_data)
+
+# summary(mod_robust_transformed)
+confs_premier <- data.frame(confint(
+  emmeans::emmeans(mod_robust_transformed, trt.vs.ctrl ~ Group|Name)$contrasts))[,6:7]
+
+```
+
+```{r}
+sv_res_premier <- data.frame(emmeans::emmeans(mod_robust_transformed, trt.vs.ctrl ~ Group|Name)$contrasts) 
+sv_res_premier <- cbind(sv_res_premier, confs_premier)
+
+sgpv_res_premier <- with(
+  sv_res_premier,
+  sgpv::sgpvalue(
+    est.lo  = asymp.LCL,
+    est.hi  = asymp.UCL,
+    null.lo = log10(1 / 1.2),
+    null.hi = log10(1.2)
+  )
+)
+
+sv_res_premier <- sv_res_premier %>%
+  dplyr::mutate(
+    FC         = 10^estimate,
+    FC_lower   = 10^asymp.LCL,
+    FC_upper   = 10^asymp.UCL,
+    FDR        = p.adjust(p.value, method = "BH"),
+    SGPV       = sgpv_res_premier$p.delta
+  ) %>%
+  arrange(FDR) %>%
+  dplyr::select(-c(df, z.ratio)) %>%
+  relocate(
+    contrast, Name, estimate, FC,
+    asymp.LCL, asymp.UCL,
+    FC_lower, FC_upper,
+    SE, p.value, FDR, SGPV
+  )
+```
+
+
+
+```{r}
+# rounding
+sv_res_premier[3:ncol(sv_res_premier)] <- round(sv_res_premier[3:ncol(sv_res_premier)], 3)
+sv_res_premier <- sv_res_premier
+sv_res_premier %>% kbl() %>%  kable_classic_2(full_width = F)
+
+```
+
+
+
+```{r eval = FALSE}
+# check quality with normal linear reg
+mod_lm_transformed <- lm(log10_minhscore ~ Name*Group, data = model_data)
+# summary(mod_lm_transformed)
+par(mfrow = c(2,2))
+plot(mod_lm_transformed)
+```
+
+
+```{r eval=FALSE}
+# ## QC {.tabset}
+cat("Total observations per group")
+table(final_data$Group)
+
+vial <- final_data %>% filter(Group == "Vial") %>%  na.omit() 
+full <- final_data %>% filter(Group == "Full") %>% na.omit()
+
+```
+
+```{r eval = F}
+### Tables 
+# final_data %>%  group_by(Name) %>% count(Name)
+# compare grid location 2G from slide A to grid location 2G from slide C
+# final_data %>%  group_by(Name, Slide) %>% count(Name)
+# we have 10 slides
+# final_data %>%  group_by(Slide) %>% count()
+# You should compare within name and across slide
+# final_data %>%  mutate(check = paste(Slide, Name)) %>%  relocate(check)
+
+# final_data %>%  group_by(Name, Group) %>% count(Group)
+tab_nomissinghscore <- final_data %>% filter(!is.na(`H-score`))
+
+# table(final_data$Name, final_data$Group)
+table(tab_nomissinghscore$Name, tab_nomissinghscore$Group)
+```
+
+
+```{r eval = F}
+# this is hard to read
+# fig.width=10, fig.height = 8
+# final_data %>% filter(!is.na(`H-score`)) %>%  
+#   ggplot(aes(y = Name, x = `H-score`))  + 
+#   geom_jitter(size = 0.5) +
+#   theme(axis.text.x = element_text(angle = 45, hjust = 1)) + 
+#   theme_bw() + ggtitle("Raw H-Score") + 
+#   facet_grid(Group ~ ., scales = "free")
+
+final_data %>% filter(!is.na(`H-score`)) %>%  
+  ggplot(aes(y = `H-score`, x = Name, fill = Group))  + 
+  geom_bar( position = "dodge", stat = "identity") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) + 
+  theme_bw() + ggtitle("Raw H-Score") 
+
+model_data %>% filter(!is.na(`H-score`)) %>%  
+  ggplot(aes(y = `H-score`, x = Name, fill = Group))  + 
+  geom_bar( position = "dodge", stat = "identity") +
+  theme_bw() + ggtitle("Model Data - Raw H-Score") +
+  labs(caption = "\n Model data contains tissue groups with N >= 4") +
+   theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+
+### Transformed h-score plots
+
+```{r }
+# model_data %>% group_by(Tissue_Type) %>% 
+#   mutate(split = ifelse(mean(log10_minhscore) > 0, "Mean > 0", " Mean < 0")) %>%
+#   ggplot(aes(y = log10_minhscore, x = Tissue_Type, color = Group)) +
+#   geom_point(shape = 1, size = 3) +
+#   theme_bw() + facet_grid(. ~ split, scales = "free")
+
+lapply(unique(model_data$Tissue_Type), function(tt){
+  model_data  %>%  filter(Tissue_Type == tt) %>% 
+  ggplot(aes(log10_minhscore, x = Tissue_Type, color = Group)) + 
+  geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+  geom_boxplot(width = 0.2, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) + 
+  theme_bw() + 
+  labs(title = paste(tt))
+})
+
+```
+
+
+
+### Raw h-score plots
+
+```{r}
+lapply(unique(model_data$Tissue_Type), function(tt){
+  model_data  %>%  filter(Tissue_Type == tt) %>% 
+  ggplot(aes(`H-score`, x = Tissue_Type, color = Group)) + 
+  geom_point(position=position_jitterdodge(dodge.width=0.9)) +
+  geom_boxplot(width = 0.2, fill=NA, outlier.colour=NA, position=position_dodge(width=0.9)) + 
+  theme_bw() + 
+  labs(title = paste(tt))
+})
+
+```
+
+
+### Table of Raw H-scores
+
+```{r message = F}
+library(kableExtra)
+raw_table <- model_data %>%
+  dplyr::select(Tissue_Type, `H-score`) %>%
+  group_by(Tissue_Type) %>%  summarize(
+    Mean = mean(`H-score`),
+    Variance = var(`H-score`),
+    Median = median(`H-score`),
+    IQR = IQR(`H-score`),
+    Range = paste0("[", round(min(`H-score`), 2), ", ", round(max(`H-score`), 2), "]"
+    ))
+                                       
+raw_table[2:5] <- round(raw_table[2:5], 2)
+
+# write.csv(raw_table,"~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/kbl_table.csv", row.names = F)
+
+kbl_table <- raw_table %>% kbl(caption = "Raw H-Scores Across Tissue Types") %>%  kable_classic_2(full_width = F)
+
+# saveRDS(kbl_table, "~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_kbl_table.rds")
+
+kbl_table
+```
+
+
+
+### Number (+/-) plots
+
+Create barplots that show number positive (+1, +2, and +3 breakdown) and number negative out of total 
+
+per structure might be hard because we have SO many structures, but we’ll see. Start from somewhere
+
+```{r}
+md <- model_data %>% group_by(Group, Image, Name, `Object ID`) %>% mutate(Num_Positive = sum(`Num 1+`, `Num 2+`, `Num 3+`)) %>%  relocate(Num_Positive)
+```
+
+
+```{r}
+md_m <- md %>%
+  dplyr::select(`Object ID`, Group, Image, Name, `Num Detections`, colnames(md)[8:10], Num_Positive, Num_Negative, -`Num Negative`)
+# write_csv(md_m, "/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/for_martha_0415/premier_pos_neg_data_WIDE.csv")
+
+md_m2 <- reshape2::melt(md_m, id = c("Group", "Image", "Name", "Num Detections", "Object ID"))
+table(md_m2$variable)
+
+# write_csv(md_m2, "/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/for_martha_0415/premier_pos_neg_data_LONG.csv")
+```
+
+```{r}
+library(paletteer)
+cols <- paletteer::paletteer_d("lisa::FridaKahlo")
+cols2 <- paletteer::paletteer_d("beyonce::X6")
+cols3 <- paletteer::paletteer_d("calecopal::lupinus")
+```
+
+
+
+```{r fig.width=14, fig.height=5}
+# 
+md_m2 %>%  filter(variable != "Num_Positive")  %>% 
+ggplot(aes(fill = variable, y = value, x = Name)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = cols) + labs(x = "\n Tissue Type", y = "") +
+scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(.~Group, scales = "free") + labs(title = "Premier Lab Results")
+
+
+# # 
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_byimg_3pos_neg_by_tissue.svg", width = 12, height = 3)
+```
+
+#### FINAL PLOT
+
+```{r fig.width=20, fig.height=5}
+
+cols_spec <- rev(c("#92BADE", "#7464D9", "black", "gray"))
+md_m2$variable <- factor(md_m2$variable, levels = c("Num_Negative", "Num 1+", "Num 2+","Num 3+", "Num_Positive"))
+# "#92BADE", "#8577E6",
+md_m2 %>%  filter(variable != "Num_Positive") %>%
+  mutate(pasted_groups = paste(Name, "-", Group)) %>%
+  ggplot(aes(fill = variable, y = value, x = Group)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_classic(16) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_blank(),
+    strip.text = element_text(size = 14, face = "bold")
+  )  +
+  scale_fill_manual(values = cols_spec) + labs(x = "\n Tissue Type", y = "") +
+  scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(. ~ Name, scales = "free") +
+  labs(title = "Premier Lab Results")
+
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/final_3pos_neg_plots/premier_byimg_3pos_neg_by_tissue-PASTED2.pdf", width = 18, height = 4)
+
+
+
+```
+
+
+
+```{r fig.width=14, fig.height=5}
+md_m2 %>%  filter(variable %in% c("Num_Positive", "Num_Negative"))  %>% 
+ggplot(aes(fill = variable, y = value, x = Name)) +
+  geom_bar(position = "fill", stat = "identity") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  + 
+  scale_fill_manual(values = cols) + labs(x = "\n Tissue Type", y = "") +
+scale_y_continuous(labels = scales::percent_format()) +
+  facet_grid(.~Group, scales = "free")  + labs(title = "Premier Lab Results")
+
+
+# 
+ggsave("~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_byimg_pos_neg_by_tissue.svg", width = 12, height = 3)
+```
+
+
+
+### Session Info
+
+```{r}
+sessionInfo()
+```
+
+
+### Tables with added SGPV
+
+1. Calculating Second-Generation P-Values (sgpvalue)
+The sgpvalue() function calculates the actual SGPV metric. [1] (https://search.r-project.org/CRAN/refmans/sgpv/html/sgpvalue.html), [2] (https://journals.sagepub.com/doi/10.1177/1536867X221124466)
+
+SGPV = 0: The confidence interval lies completely outside the null interval (the effect is practically meaningful)
+
+SGPV = 1: The confidence interval lies completely inside the null interval (the effect is practically zero)
+
+0 < SGPV < 1: The interval overlaps with the indifference zone. [1]
+
+
+(http://daniellakens.blogspot.com/2018/08/equivalence-testing-and-second.html)
+
+
+
+resources:
+https://cran.r-project.org/web/packages/sgpv/sgpv.pdf
+https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0188299
+
+
+
+Abstract from Blume et.al. 
+Verifying that a statistically significant result is scientifically meaningful is not only good scientific practice, it is a natural way to control the Type I error rate. Here we introduce a novel extension of the p-value—a second-generation p-value (pδ)–that formally accounts for scientific relevance and leverages this natural Type I Error control. The approach relies on a pre-specified interval null hypothesis that represents the collection of effect sizes that are scientifically uninteresting or are practically null. The second-generation p-value is the proportion of data-supported hypotheses that are also null hypotheses. As such, second-generation p-values indicate when the data are compatible with null hypotheses (pδ = 1), or with alternative hypotheses (pδ = 0), or when the data are inconclusive (0 < pδ < 1). Moreover, second-generation p-values provide a proper scientific adjustment for multiple comparisons and reduce false discovery rates. This is an advance for environments rich in data, where traditional p-value adjustments are needlessly punitive. Second-generation p-values promote transparency, rigor and reproducibility of scientific results by a priori specifying which candidate hypotheses are practically meaningful and by providing a more reliable statistical summary of when the data are compatible with alternative or null hypotheses.
+
+
+Say that we set a null interval of [-1.2, 1.2], meaning that effect sizes estimated by our model that fall within this interval are considered scientifically uninteresting or are practically null. 
+
+
+### VAI SGPV interpretation
+
+```{r}
+sv_res_vai  %>% kbl(caption = "Van Andel Institute") %>%  kable_classic_2(full_width = F)
+```
+
+
+```{r}
+sv_res_vai2 <- sv_res_vai %>%
+  mutate(
+    CI_symmetry = if_else(
+      dplyr::near(
+        estimate - asymp.LCL,
+        asymp.UCL - estimate,
+        tol = 1e-6
+      ),
+      "symmetrical",
+      "unsymmetrical"
+    )
+  )
+table(sv_res_vai2$CI_symmetry)
+```
+```{r 'vai_errorbar' }
+fc_breaks <- 2^seq(-1, 2.5, by = 0.5)
+
+vai_errorbar_plot <- sv_res_vai %>%  ## ---- 
+  mutate(
+    Significance = ifelse(FDR < 0.05, "FDR < 0.05", "FDR ≥ 0.05"),
+    SGPV_signif = case_when(
+      near(SGPV, 1)      ~ "Compatible with H₀",
+      near(SGPV, 0)      ~ "Compatible with Hₐ",
+      between(SGPV, 0, 1) ~ "Inconclusive",
+      TRUE               ~ NA_character_
+    )
+  ) %>% 
+  ggplot(aes(FC, Name)) +
+  geom_vline(
+    xintercept = c(1 / 1.2, 1.2),
+    color = "black",
+    linetype = "dotted"
+  ) +
+  geom_vline(
+    xintercept = 1,
+    color = "grey50",
+    linetype = "dashed"
+  ) +
+  geom_errorbar(
+    aes(xmin = FC_lower, xmax = FC_upper, color = Significance),
+    orientation = "y",
+    width = 0.15
+  ) +
+  geom_point(
+    aes(color = Significance, shape = SGPV_signif),
+    size = 2.5
+  ) +
+  scale_color_manual(
+    values = c(
+      "FDR < 0.05" = "red",
+      "FDR ≥ 0.05" = "black"
+    )
+  ) +
+  scale_shape_manual(
+    values = c(
+      "Compatible with H₀" = 15,
+      "Compatible with Hₐ" = 17,
+      "Inconclusive" = 16
+    )
+  ) +
+scale_x_log10(
+  breaks = fc_breaks,
+  labels = scales::label_number(accuracy = 0.01),
+  minor_breaks = NULL,
+  expand = expansion(mult = 0)
+) +
+coord_cartesian(
+  xlim = range(fc_breaks),
+  expand = TRUE
+) +
+  labs(
+    x = "Fold change",
+    y = "",
+    color = "",
+    shape = "Second-Generation P-Value",
+    title = "Estimated Fold Changes and Confidence Intervals",
+    subtitle = "Van Andel Institute"
+  ) +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank())
+
+vai_errorbar_plot
+
+ggsave(vai_errorbar_plot, filename = "vai_errorplot2.png", path = "/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/plots_20260907",
+       width = 10, height = 6)
+
+
+```
+
+```{r}
+# sort(c(sv_res_vai$FC, sv_res_vai$FC_lower, sv_res_vai$FC_upper))
+```
+
+### Premier SGPV
+
+```{r}
+sv_res_premier %>% kbl(caption = "Premier Labs") %>%  kable_classic_2(full_width = F)
+```
+
+
+```{r}
+sv_res_premier2 <- sv_res_premier %>%
+  mutate(
+    CI_symmetry = if_else(
+      dplyr::near(
+        estimate - asymp.LCL,
+        asymp.UCL - estimate,
+        tol = 1e-6
+      ),
+      "symmetrical",
+      "unsymmetrical"
+    )
+  )
+table(sv_res_premier2$CI_symmetry)
+fc_breaks <- 2^seq(-1.5, 1, by = 0.5)
+
+sort(c(sv_res_premier$FC, sv_res_premier$FC_lower, sv_res_premier$FC_upper))
+```
+
+```{r}
+
+sv_res_premier %>%  ## ---- 
+  mutate(
+    Significance = ifelse(FDR < 0.05, "FDR < 0.05", "FDR ≥ 0.05"),
+    SGPV_signif = case_when(
+      near(SGPV, 1)      ~ "Compatible with H₀",
+      near(SGPV, 0)      ~ "Compatible with Hₐ",
+      between(SGPV, 0, 1) ~ "Inconclusive",
+      TRUE               ~ NA_character_
+    )
+  ) %>% 
+  ggplot(aes(FC, Name)) +
+  geom_vline(
+    xintercept = c(1 / 1.2, 1.2),
+    color = "black",
+    linetype = "dotted"
+  ) +
+  geom_vline(
+    xintercept = 1,
+    color = "grey50",
+    linetype = "dashed"
+  ) +
+  geom_errorbar(
+    aes(xmin = FC_lower, xmax = FC_upper, color = Significance),
+    orientation = "y",
+    width = 0.15
+  ) +
+  geom_point(
+    aes(color = Significance, shape = SGPV_signif),
+    size = 2.5
+  ) +
+  scale_color_manual(
+    values = c(
+      "FDR < 0.05" = "red",
+      "FDR ≥ 0.05" = "black"
+    )
+  ) +
+  scale_shape_manual(
+    values = c(
+      "Compatible with H₀" = 15,
+      "Compatible with Hₐ" = 17,
+      "Inconclusive" = 16
+    )
+  ) +
+scale_x_log10(
+  breaks = fc_breaks,
+  labels = scales::label_number(accuracy = 0.01),
+  minor_breaks = NULL,
+  expand = expansion(mult = 0)
+) +
+coord_cartesian(
+  xlim = range(fc_breaks),
+  expand = TRUE
+)  +
+  labs(
+    x = "Fold change",
+    y = "",
+    color = "",
+    shape = "Second-Generation P-Value",
+    title = "Estimated Fold Changes and Confidence Intervals",
+    subtitle = "Premier Labs"
+  ) +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank())
+
+ggsave(filename = "premier_lab_errorplot.png", path = "/varidata/research/projects/bbc/research/TURL_vial_trick_VBCS-1423/plots_20260907",
+        width = 10, height = 6)
+
+```
+
+## Equivalence testing with TOSTER
+
+In an exploratory post-hoc analysis to assess equivalence between standard vial loading and modified vial loading (vial trick), the two one-sided tests (TOST) procedure was implemented (Laken, et.al [1]). This method suggests use of a lower and upper bound for equivalence inspired by the lowest effect size of interest; in this analysis, we chose an interval of [-1.2, 1.2] to indicate that effect sizes between these values are effectively equivalent. 
+
+Results of TOST methods indicate a lack of evidence to suggest equivalence between standard vial and modified vial loading. 
+
+
+Citations:
+1. Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355-362. https://doi.org/10.1177/1948550617697177
+
+
+2. Lakens, D., & Delacre, M. (2018, August 28). Equivalence Testing and the Second Generation P-Value. https://doi.org/10.31234/osf.io/7k6ay
+
+
+```{r eval = F}
+lower_eq <- log10(1 / 1.2)
+upper_eq <- log10(1.2)
+
+sv_res_vai3 <- sv_res_vai %>%
+  mutate(
+    z_lower = (estimate - lower_eq) / SE,
+    z_upper = (estimate - upper_eq) / SE,
+
+    p_lower = pnorm(z_lower, lower.tail = FALSE),
+    p_upper = pnorm(z_upper, lower.tail = TRUE),
+
+    p_TOST = pmax(p_lower, p_upper),
+    FDR_TOST = p.adjust(p_TOST, method = "BH"),
+
+    Equivalence = if_else(
+      FDR_TOST < 0.05,
+      "Equivalent",
+      "Equivalence not established"
+    )
+  )
+```
+
+
+```{r eval = F}
+lower_eq <- log10(1 / 1.2)
+upper_eq <- log10(1.2)
+
+sv_res_premier3 <- sv_res_premier %>%
+  mutate(
+    z_lower = (estimate - lower_eq) / SE,
+    z_upper = (estimate - upper_eq) / SE,
+
+    p_lower = pnorm(z_lower, lower.tail = FALSE),
+    p_upper = pnorm(z_upper, lower.tail = TRUE),
+
+    p_TOST = pmax(p_lower, p_upper),
+    FDR_TOST = p.adjust(p_TOST, method = "BH"),
+
+    Equivalence = if_else(
+      FDR_TOST < 0.05,
+      "Equivalent",
+      "Equivalence not established"
+    )
+  )
+```
+
+## Updated Methods + results 
+
+Second-generation p-values (SGPVs) were calculated to complement the FDR-adjusted p-values by incorporating a prespecified threshold for practical significance. Changes smaller than 1.2-fold in either direction—that is, between a 1.2-fold decrease and a 1.2-fold increase—were considered practically null. On the log10 scale used in the model, this corresponded to a null interval of approximately [−0.079, 0.079]. The SGPV results were consistent with the FDR-adjusted p-values: D-4 tissue samples processed by VAI and C-2 tissue samples processed by Premier Labs demonstrated statistically significant and meaningfully non-null differences between the standard and modified vial-loading techniques (SGPV = 0; FDR < 0.05).
+
+In an exploratory post-hoc analysis, the two one-sided tests (TOST) procedure was used to assess equivalence between the standard and modified vial-loading techniques (vial trick; Lakens et al. [1]). The equivalence bounds represented a maximum allowable difference of 1.2-fold in either direction.
+
+The TOST analysis did not establish equivalence between the standard and modified vial-loading techniques for the tested comparisons (BH-adjusted TOST p-values > 0.05). This indicates insufficient evidence to conclude equivalence rather than evidence that the two techniques are nonequivalent.
+
+
+Citations:
+1. Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355-362. https://doi.org/10.1177/1948550617697177
+
+
+2. Lakens, D., & Delacre, M. (2018, August 28). Equivalence Testing and the Second Generation P-Value. https://doi.org/10.31234/osf.io/7k6ay
