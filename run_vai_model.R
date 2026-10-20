@@ -1,5 +1,5 @@
 # run vai model
-# This file was created for easy hpc/bash script running since the permutation test can take a while for this 
+
 #!/usr/bin/env Rscript
 # ============================================================
 # run_vai_model.R
@@ -28,8 +28,8 @@ suppressPackageStartupMessages({
 
 })
 
-out_dir  <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/data"
-plot_dir <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/plots"
+out_dir  <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/data_vai"
+plot_dir <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/plots_vai"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(plot_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -88,7 +88,7 @@ print(missingness_check)
 # ------------------------------------------------------------
 set.seed(666)
 letters_pool <- LETTERS[-c(1:4)]  # E:Z
-
+# assign same identifier for paired samples, all other samples get unique id
 model_data_vai <- model_data_vai %>%
   mutate(
     pair = case_when(
@@ -115,7 +115,7 @@ model_data_vai$H_Score <- model_data_vai$`H-score`
 raw_table2 <- model_data_vai %>%
   dplyr::select(Tissue_Type, Group, `H-score`) %>%
   group_by(Tissue_Type, Group) %>%
-  summarize(
+  dplyr::summarize(
     Mean     = mean(`H-score`),
     Variance = var(`H-score`),
     Median   = median(`H-score`),
@@ -129,7 +129,7 @@ raw_table2[3:5] <- round(raw_table2[3:5], 2)
 kbl_table2 <- raw_table2 %>%
   kbl(caption = "Raw H-Scores Across Tissue Types & Group") %>%
   kable_classic_2(full_width = FALSE)
-saveRDS(kbl_table2, file.path(out_dir, "raw_hscore_kbl_table.rds"))
+saveRDS(kbl_table2, file.path(out_dir, "vai_raw_hscore_kbl_table.rds"))
 
 # ------------------------------------------------------------
 # Raw H-score boxplots (one per Tissue_Type), saved to plot_dir
@@ -145,7 +145,7 @@ raw_hscore_boxplots <- lapply(unique(model_data_vai$Tissue_Type), function(tt) {
     labs(title = paste("Tissue Type:", tt), x = "") +
     scale_color_manual(values = cols)
   
-  nm    <- paste0("raw_hscore_boxplots_", tt, ".png")
+  nm    <- paste0("vai_raw_hscore_boxplots_", tt, ".png")
   flnm  <- file.path(plot_dir, nm)
   ggsave(flnm, plot = p, width = 8, height = 6)
   
@@ -167,20 +167,20 @@ levene.vai <- lapply(unique(model_data_vai$Name), function(type) {
 names(levene.vai) <- unique(model_data_vai$Name)
 
 levene.vai.df <- data.table::rbindlist(levene.vai) %>% relocate(Test, Organization, Tissue_Type)
-saveRDS(levene.vai.df, file.path(out_dir, "levene_vai_df.rds"))
+saveRDS(levene.vai.df, file.path(out_dir, "vai_levene_vai_df.rds"))
 
 # distribution plots of Levene p-values
 p_hist <- levene.vai.df %>%
   ggplot() + geom_histogram(aes(p.value), bins = 10) +
   scale_x_continuous(breaks = seq(0, 1.1, by = 0.1)) +
   theme_bw() + labs(title = "Distribution of Levene's P-values", y = "# Tissue Types w/ measured pval")
-ggsave(file.path(plot_dir, "levene_pvalue_histogram.png"), p_hist, width = 8, height = 6)
+ggsave(file.path(plot_dir, "vai_levene_pvalue_histogram.png"), p_hist, width = 8, height = 6)
 
 p_dens <- levene.vai.df %>%
   ggplot() + geom_density(aes(p.value)) +
   scale_x_continuous(breaks = seq(0, 1.1, by = 0.1)) +
   theme_bw() + labs(title = "Distribution of Levene's P-values", y = "# Tissue Types w/ measured pval")
-ggsave(file.path(plot_dir, "levene_pvalue_density.png"), p_dens, width = 8, height = 6)
+ggsave(file.path(plot_dir, "vai_levene_pvalue_density.png"), p_dens, width = 8, height = 6)
 
 # ------------------------------------------------------------
 # Boxplots annotated with Levene p-value brackets, saved per tissue type
@@ -217,7 +217,7 @@ final_plots_w_levenes <- lapply(unique(model_data_vai$Name), function(tt) {
   
   final_plot_w_levenes <- (hscore_boxplots / centered_table) + plot_layout(heights = c(3, 1))
   
-  ggsave(file.path(plot_dir, paste0("boxplot_with_levene_", tt, ".png")),
+  ggsave(file.path(plot_dir, paste0("vai_boxplot_with_levene_", tt, ".png")),
          final_plot_w_levenes, width = 8, height = 8)
   
   return(final_plot_w_levenes)
@@ -227,13 +227,6 @@ names(final_plots_w_levenes) <- unique(model_data_vai$Name)
 # ------------------------------------------------------------
 # Mixed-effects model
 # ------------------------------------------------------------
-# Model.02 <- lme(H_Score ~ Name * Group,
-#                 random  = ~1 | pair,
-#                 method  = "REML",
-#                 weights = varIdent(form = ~1 | Name_Group),
-#                 data    = model_data_vai)
-# 
-# print(summary(Model.02))
 
 extract_contrast <- function(model) {
   emm <- emmeans(model, trt.vs.ctrl ~ Group, adjust = "none")
@@ -266,29 +259,8 @@ results <- lapply(data.split, function(d) {
   perm <- PermTest(mod)
   contrast_df$p.value.permutation.test <- perm$resultats$p.value[2] # [2] grabs pvalue of non-intercept term
   
-  # bootstrapped CI (case bootstrap)
-  boot_out <- case_bootstrap(
-    mod,
-    .f        = extract_contrast,
-    B         = 1000,
-    resample  = c(TRUE, TRUE),
-    orig_data = d,
-    .refit    = TRUE
-  )
-  
-  # check column names once — may need adjustment below
-  boot_ci <- confint(boot_out, type = "basic")  
-  # print(boot_ci)
-  
-  # attach bootstrap CI to the contrast data frame
-  contrast_df$boot.lower <- boot_ci$lower
-  contrast_df$boot.upper <- boot_ci$upper
   contrast_df$Name <- unique(d$Name)
-  # exclude FC level info bc additive description of results is far clearer
-  # contrast_df$FC <- exp(contrast_df$estimate)
-  # contrast_df$FC.lower.CL <- exp(contrast_df$lower.CL)
-  # contrast_df$FC.upper.CL <- exp(contrast_df$upper.CL)
-  # 
+  
   contrast_df$SGPV <- sgpv::sgpvalue(
     est.lo  = contrast_df$lower.CL, # lower.CL of estimate
     est.hi  = contrast_df$upper.CL, # upper.CL of estimate
@@ -298,31 +270,28 @@ results <- lapply(data.split, function(d) {
   
   contrast_df <- contrast_df %>% relocate(Name, contrast, 
                                           estimate, lower.CL, upper.CL,
-                                          p.value, boot.lower, boot.upper, p.value.permutation.test, # FDR goes here
-                                          SGPV) %>% dplyr::select(-c(SE, df, t.ratio))
+                                          p.value, p.value.permutation.test) %>% dplyr::select(-c(SE, df, t.ratio))
   
   list(
     model              = mod,
     permutation_test   = perm,
-    bootstrap          = boot_out,
-    boot_ci = boot_ci,
     contrasts          = contrast_df
   )
 })
 
+saveRDS(results, file.path(out_dir, "results_vai.rds"))
 
-saveRDS(results, file.path(out_dir, "results_hpc_run.rds"))
-
+## QQPLOTs
 lapply(names(results), function(nm){
   
   mod <- results[[nm]][["model"]]
   resids <- resid(mod)
   
-  png(file.path(plot_dir, paste0(nm, "_residual_plot.png")), width = 800, height = 600)
+  png(file.path(plot_dir, paste0(nm, "_vai_residual_plot.png")), width = 800, height = 600)
   plot(mod)
   dev.off()
   
-  png(file.path(plot_dir, paste0(nm, "_qqplot.png")), width = 800, height = 600)
+  png(file.path(plot_dir, paste0(nm, "_vai_qqplot.png")), width = 800, height = 600)
   qqnorm(resids, main = paste0(nm, ": lme Name*Group + (1|pair), unequal variances"))
   qqline(resids, col = "red", lwd = 2)
   dev.off()
@@ -340,27 +309,12 @@ compiled_results_FDR <- data.table::rbindlist(compiled_results_FDR)
 compiled_results_FDR <- compiled_results_FDR %>% mutate(FDR.lme = p.adjust(p.value), FDR.perm = p.adjust(p.value.permutation.test))
 
 
-saveRDS(compiled_results_FDR, file.path(out_dir, "compiled_results_FDR_hpc_run.rds"))
-
-
-fc_breaks <- seq(-25.25, 20, by = 0.5)
+saveRDS(compiled_results_FDR, file.path(out_dir, "vai_compiled_results_FDR_hpc_run.rds"))
 
 vai_errorbar_plot_R <- compiled_results_FDR %>%  ## ---- 
 mutate(
-  Significance = ifelse(FDR.lme < 0.05, "FDR < 0.05", "FDR ≥ 0.05"),
-  SGPV_signif = case_when(
-    near(SGPV, 1)      ~ "Evidence of equivalence",
-    near(SGPV, 0)      ~ "Evidence of conclusive difference",
-    between(SGPV, 0, 1) ~ "Inconclusive",
-    TRUE               ~ NA_character_
-  )
-) %>% 
+  Significance = ifelse(FDR.lme < 0.05, "FDR < 0.05", "FDR ≥ 0.05")) %>% 
   ggplot(aes(estimate, Name)) +
-  geom_vline(
-    xintercept =  c(-15,15),
-    color = "gray",
-    linetype = "dashed"
-  ) +
   geom_errorbar(
     aes(xmin = lower.CL, xmax = upper.CL, color = Significance),
     orientation = "y",
@@ -368,7 +322,7 @@ mutate(
   ) +
   geom_point(
     aes(color = Significance),
-    size = 1.5
+    size = 1.25
   ) +
   scale_color_manual(
     values = c(
@@ -376,30 +330,22 @@ mutate(
       "FDR ≥ 0.05" = "black"
     )
   ) +
-  scale_shape_manual(
-    values = c(
-      "Evidence of equivalence" = 15,
-      "Evidence of conclusive difference" = 17,
-      "Inconclusive" = 1
-    )
-  ) +
-  scale_x_continuous(breaks = seq(-28, 18, by = 2)) + 
+  scale_x_continuous(breaks = seq(-28, 28, by = 2)) + 
   coord_cartesian(
-    xlim = range(fc_breaks),
+    xlim = range(seq(-28, 28, by = 2)),
     expand = TRUE
   ) +
   labs(
-    x = "Log Fold change",
+    x = "H-score estimate",
     y = "",
     color = "",
-    shape = "Second-Generation P-Value",
-    title = "Estimated Log Fold Changes and Confidence Intervals",
+    title = "Estimated Differences in H-score and Confidence Intervals",
     subtitle = "Van Andel Institute"
   ) +
   theme_bw() +
   theme(panel.grid.minor = element_blank())
 
-
+vai_errorbar_plot_R
 
 saveRDS(vai_errorbar_plot_R, file.path(out_dir, "vai_errorbar_plot_R_hpc_run.rds"))
 
