@@ -15,6 +15,8 @@ For site 1, we fit a linear mixed effects model per tissue type, using varIdent(
 
 We perfomred a permutation test on the group predictor in each tissue-specific model to to assess whether group is associated with H-score (site 1 via PermTest() in pgirmess v. 2.0.3, site 2 via MKinfer v.1.4). To account for multiple comparisons across the two groups in 20 tissue types in site 1 (21 at site 2), we applied the Benjamini-Hochberg correction to all p-values [1].  
 
+**Code Execution:**
+Code was generated to save figures and data to specific folders when running. Make sure to update sections with where data is stored or preferred storage location. 
 
 **Citations::**         
 
