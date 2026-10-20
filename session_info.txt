@@ -1,0 +1,69 @@
+R version 4.6.0 (2026-04-24)
+Platform: x86_64-pc-linux-gnu
+Running under: AlmaLinux 9.8 (Olive Jaguar)
+
+Matrix products: default
+BLAS/LAPACK: /usr/lib64/libopenblas-r0.3.29.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.utf8       LC_NUMERIC=C          LC_TIME=C.utf8        LC_COLLATE=C.utf8    
+ [5] LC_MONETARY=C.utf8    LC_MESSAGES=C.utf8    LC_PAPER=C.utf8       LC_NAME=C            
+ [9] LC_ADDRESS=C          LC_TELEPHONE=C        LC_MEASUREMENT=C.utf8 LC_IDENTIFICATION=C  
+
+time zone: UTC
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+ [1] tinytex_0.61       nlraa_1.9.10       rms_8.1-1          Hmisc_5.2-5       
+ [5] boot_1.3-32        MKinfer_1.4        predictmeans_1.1.1 lmerTest_3.2-1    
+ [9] lme4_2.0-1         Matrix_1.7-5       glmmTMB_1.1.14     ggpubr_0.6.3      
+[13] car_3.1-5          carData_3.0-6      gridExtra_2.3      data.table_1.18.4 
+[17] patchwork_1.3.2    kableExtra_1.4.0   broom_1.0.13       emmeans_2.0.3     
+[21] readxl_1.5.0       lmeresampler_0.2.4 HLMdiag_0.5.1      pgirmess_2.0.3    
+[25] nlme_3.1-169       lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0     
+[29] dplyr_1.2.1        purrr_1.2.2        readr_2.2.0        tidyr_1.3.2       
+[33] tibble_3.3.1       ggplot2_4.0.3      tidyverse_2.0.0   
+
+loaded via a namespace (and not attached):
+  [1] sf_1.1-2              httr_1.4.8            RColorBrewer_1.1-3    numDeriv_2016.8-1.1  
+  [5] tools_4.6.0           backports_1.5.1       utf8_1.2.6            R6_2.6.1             
+  [9] hypergeo_1.2-14       lazyeval_0.2.3        mgcv_1.9-4            ggdist_3.3.3         
+ [13] jomo_2.7-6            withr_3.0.3           sp_2.2-3              quantreg_6.1         
+ [17] cli_3.6.6             textshaping_1.0.5     exactRankTests_0.8-37 sandwich_3.1-1       
+ [21] labeling_0.4.3        sass_0.4.10           prismatic_1.1.2       mvtnorm_1.4-0        
+ [25] S7_0.2.2              polspline_1.1.25      proxy_0.4-29          systemfonts_1.3.2    
+ [29] foreign_0.8-91        svglite_2.2.2         dichromat_2.0-0.1     rstudioapi_0.18.0    
+ [33] generics_0.1.4        shape_1.4.6.1         HRW_1.0-6             vroom_1.7.1          
+ [37] spdep_1.4-2           distributional_0.9.0  abind_1.4-8           lifecycle_1.0.5      
+ [41] multcomp_1.4-30       yaml_2.3.12           snakecase_0.11.1      miceadds_3.20-10     
+ [45] paletteer_1.7.0       grid_4.6.0            promises_1.5.0        crayon_1.5.3         
+ [49] mitml_0.4-5           contfrac_1.1-12       lattice_0.22-9        chromote_0.5.1       
+ [53] pillar_1.11.1         knitr_1.51            estimability_1.5.1    codetools_0.2-20     
+ [57] pan_1.9               wk_0.9.5              glue_1.8.1            vctrs_0.7.3          
+ [61] Rdpack_2.6.6          cellranger_1.1.0      gtable_0.3.6          rematch2_2.1.2       
+ [65] cachem_1.1.0          xfun_0.58             rbibutils_2.4.1       nlmeU_0.71.7         
+ [69] coda_0.19-4.1         reformulas_0.4.4      rsconnect_1.8.0       survival_3.8-6       
+ [73] lmeSplines_1.1.20     iterators_1.0.14      elliptic_1.5-1        units_1.0-1          
+ [77] statmod_1.5.2         gmp_0.7-5.1           diagonals_6.4.0       TH.data_1.1-5        
+ [81] pbkrtest_0.5.5        bit64_4.8.2           splines2_0.5.4        bslib_0.11.0         
+ [85] TMB_1.9.21            KernSmooth_2.23-26    otel_0.2.0            rpart_4.1.27         
+ [89] colorspace_2.1-2      spData_2.3.5          DBI_1.3.0             nnet_7.3-20          
+ [93] tidyselect_1.2.1      processx_3.9.0        arrangements_1.1.10   bit_4.6.0            
+ [97] compiler_4.6.0        glmnet_5.0            htmlTable_2.5.0       mice_3.19.0          
+[101] SparseM_1.84-2        xml2_1.5.2            plotly_4.12.0         checkmate_2.3.4      
+[105] scales_1.4.0          classInt_0.4-11       digest_0.6.39         MKdescr_0.9          
+[109] minqa_1.2.8           rmarkdown_2.31        htmltools_0.5.9       pkgconfig_2.0.3      
+[113] base64enc_0.1-6       fastmap_1.2.0         rlang_1.3.0           htmlwidgets_1.6.4    
+[117] farver_2.1.2          jquerylib_0.1.4       zoo_1.8-15            jsonlite_2.0.0       
+[121] magrittr_2.0.5        Formula_1.2-5         s2_1.1.11             Rcpp_1.1.1-1.1       
+[125] stringi_1.8.7         MASS_7.3-65           plyr_1.8.9            parallel_4.6.0       
+[129] deldir_2.0-4          sgpv_1.1.0            splines_4.6.0         hms_1.1.4            
+[133] ps_1.9.3              ggsignif_0.6.4        reshape2_1.4.5        pkgload_1.5.2        
+[137] evaluate_1.0.5        mitools_2.4           deSolve_1.42          nloptr_2.2.1         
+[141] tzdb_0.5.0            foreach_1.5.2         MatrixModels_0.5-4    webshot2_0.1.2       
+[145] janitor_2.2.1         xtable_1.8-8          e1071_1.7-17          rstatix_0.7.3        
+[149] later_1.4.8           viridisLite_0.4.3     class_7.3-23          ragg_1.5.2           
+[153] websocket_1.4.4       cluster_2.1.8.2       lmeInfo_0.3.3         timechange_0.4.0  
