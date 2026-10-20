@@ -28,7 +28,7 @@ dat <- read_csv("/varidata/researchtemp/collab/VialTrick-VBCS1423-OIC134-2025070
 dat <- dat %>% mutate(Group_num = sub(".svs", "", Image)) %>%  relocate(Group_num)
 group_dat <- read_excel("data/group_dat.xlsx", col_names = F)
 colnames(group_dat) <- c("External Case Id",	"Stain",	"Group_num",	"Slide",	"Group")
-group_dat <- group_dat %>% dplyr::select("Group_num", "Group", "Slide")
+group_dat <- group_dat %>% dplyr::select("External Case Id", "Group_num", "Group", "Slide")
 
 final_data <- merge(dat, group_dat, by = "Group_num")
 final_data <- final_data %>% relocate(Group) %>%  arrange(Group)
