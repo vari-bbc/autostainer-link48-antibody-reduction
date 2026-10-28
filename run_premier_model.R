@@ -1,11 +1,10 @@
 # run premier model
-# This can be run on hpc or as normal 
+
 #!/usr/bin/env Rscript
 # ============================================================
 # run_premier_model.R
 # Converted from Rmd chunks (premier TMA core H-score analysis)
 # ============================================================
-
 suppressPackageStartupMessages({
   library(readr)
   library(readxl)
@@ -27,7 +26,7 @@ suppressPackageStartupMessages({
   library(emmeans)
   
 })
-
+set.seed(666)
 out_dir  <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/data_premier"
 plot_dir <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/plots_premier"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -225,6 +224,7 @@ results.premier <- lapply(data.split, function(d) {
   contrast_df <- merge(emm_pval_diff, emm_FC_conf, by = intersect(colnames(emm_pval_diff),colnames(emm_FC_conf)))
   
   # permutation test on lme
+  set.seed(666)
   perm <- perm.t.test(H_Score ~ Group, data = d, R = 9999)
   contrast_df$p.value.permutation.test <- perm$perm.p.value
 
