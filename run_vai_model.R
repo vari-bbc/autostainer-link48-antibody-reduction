@@ -27,7 +27,7 @@ suppressPackageStartupMessages({
   library(emmeans)
 
 })
-
+set.seed(666)
 out_dir  <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/data_vai"
 plot_dir <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/plots_vai"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -256,6 +256,7 @@ results <- lapply(data.split, function(d) {
   contrast_df <- merge(emm_pval_diff, emm_FC_conf, by = intersect(colnames(emm_pval_diff),colnames(emm_FC_conf)))
   
   # permutation test on lme
+  set.seed(666)
   perm <- PermTest(mod)
   contrast_df$p.value.permutation.test <- perm$resultats$p.value[2] # [2] grabs pvalue of non-intercept term
   
