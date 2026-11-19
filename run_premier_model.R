@@ -77,6 +77,41 @@ model_data_premier$H_Score <- model_data_premier$`H-score`
 saveRDS(model_data_premier, file.path(out_dir, "model_data_premier.rds"))
 
 # ------------------------------------------------------------
+# Missingness check
+# ------------------------------------------------------------
+missingness_check <- model_data_premier %>%
+  mutate(CHECKME = ifelse(is.na(`H-score`), "Missing", "Present")) %>%
+  group_by(Name) %>%
+  count(CHECKME)
+print(missingness_check)
+# ------------------------------------------------------------
+# Pairing / naming setup
+# ------------------------------------------------------------
+set.seed(666)
+letters_pool <- LETTERS[-c(1:4)]  # E:Z
+# assign same identifier for paired samples, all other samples get unique id
+model_data_premier <- model_data_premier %>%
+  mutate(
+    pair = case_when(
+      Name %in% c("A-3", "A-4") ~ "A_paired",
+      Name %in% c("B-3", "B-4") ~ "B_paired",
+      Name %in% c("C-2", "C-3") ~ "C_paired",
+      Name %in% c("D-5", "C-5") ~ "C_D_paired",
+      !Name %in% c("A-3", "A-4", "B-3", "B-4", "C-2", "C-3", "D-5", "C-5") ~ Name
+    )
+  ) %>%
+  relocate(Name, pair) %>%
+  arrange(pair)
+
+model_data_premier <- model_data_premier %>%
+  mutate(Name_Group = paste(sub("-", "", model_data_premier$Name), Group, sep = "-"))
+
+model_data_premier$Name_Group <- factor(model_data_premier$Name_Group,
+                                    levels = sort(unique(model_data_premier$Name_Group)))
+model_data_premier$H_Score <- model_data_premier$`H-score`
+
+
+# ------------------------------------------------------------
 # Summary table of raw H-scores
 # ------------------------------------------------------------
 raw_table2_premier <- model_data_premier %>%
@@ -91,7 +126,7 @@ raw_table2_premier <- model_data_premier %>%
 
 raw_table2_premier[3:5] <- round(raw_table2_premier[3:5], 2)
 
-# write.csv(raw_table,"~/bbc-research/TURL_vial_trick_VBCS-1423/for_martha_0415/vai_kbl_table.csv", row.names = F)
+# write.csv(raw_table,"~/bbc-research/TURL_vial_trick_VBCS-1423/for_martha_0415/premier_kbl_table.csv", row.names = F)
 
 kbl_table2_premier <- raw_table2_premier %>% kbl(caption = "Premier - Raw H-Scores Across Tissue Types & Group") %>%  kable_classic_2(full_width = F)
 
@@ -193,8 +228,9 @@ final_plots_w_levenes
 # ------------------------------------------------------------
 # Mixed-effects model
 # ------------------------------------------------------------
-
+# THIS CHANGED ON 2026-11-19 TO BE IDENTICAL TO THE LME MODEL RAN FOR VAI
 # function to extract the Group contrast estimate from a fitted model
+
 extract_contrast <- function(model) {
   emm <- emmeans(model, trt.vs.ctrl ~ Group, adjust = "none")
   as.data.frame(emm$contrasts)$estimate
@@ -202,13 +238,12 @@ extract_contrast <- function(model) {
 
 data.split <- split(model_data_premier, model_data_premier$Name)
 
-
-results.premier <- lapply(data.split, function(d) {
+results <- lapply(data.split, function(d) {
   
   # fit the model
-  mod <- do.call(gls, list(
-    model   = H_Score ~ Group,
-    correlation = NULL,
+  mod <- do.call(lme, list(
+    fixed   = H_Score ~ Group,
+    random  = ~1 | pair,
     method  = "REML",
     weights = varIdent(form = ~1 | Group),
     data    = d
@@ -225,12 +260,11 @@ results.premier <- lapply(data.split, function(d) {
   
   # permutation test on lme
   set.seed(666)
-  perm <- perm.t.test(H_Score ~ Group, data = d, R = 9999)
-  contrast_df$p.value.permutation.test <- perm$perm.p.value
-
-  contrast_df$Organization <- "Premier"
-
+  perm <- PermTest(mod)
+  contrast_df$p.value.permutation.test <- perm$resultats$p.value[2] # [2] grabs pvalue of non-intercept term
+  
   contrast_df$Name <- unique(d$Name)
+  
   contrast_df$SGPV <- sgpv::sgpvalue(
     est.lo  = contrast_df$lower.CL, # lower.CL of estimate
     est.hi  = contrast_df$upper.CL, # upper.CL of estimate
@@ -238,10 +272,9 @@ results.premier <- lapply(data.split, function(d) {
     null.hi = 15
   )$p.delta
   
-  contrast_df <- contrast_df %>% relocate(Organization, Name, contrast, 
+  contrast_df <- contrast_df %>% relocate(Name, contrast, 
                                           estimate, lower.CL, upper.CL,
-                                          p.value,
-                                          SGPV) %>% dplyr::select(-c(SE, df, t.ratio))
+                                          p.value, p.value.permutation.test) %>% dplyr::select(-c(SE, df, t.ratio))
   
   list(
     model              = mod,
@@ -249,13 +282,13 @@ results.premier <- lapply(data.split, function(d) {
     contrasts          = contrast_df
   )
 })
-# results.premier
 
-saveRDS(results.premier, file.path(out_dir, "results_premier_hpc_run.rds"))
+saveRDS(results, file.path(out_dir, "results_premier.rds"))
 
-lapply(names(results.premier), function(nm){
+## QQPLOTs
+lapply(names(results), function(nm){
   
-  mod <- results.premier[[nm]][["model"]]
+  mod <- results[[nm]][["model"]]
   resids <- resid(mod)
   
   png(file.path(plot_dir, paste0(nm, "_premier_residual_plot.png")), width = 800, height = 600)
@@ -263,26 +296,26 @@ lapply(names(results.premier), function(nm){
   dev.off()
   
   png(file.path(plot_dir, paste0(nm, "_premier_qqplot.png")), width = 800, height = 600)
-  qqnorm(resids, main = paste0(nm, ": gls Name*Group, unequal variances"))
+  qqnorm(resids, main = paste0(nm, ": lme Name*Group + (1|pair), unequal variances"))
   qqline(resids, col = "red", lwd = 2)
   dev.off()
   
 })
 
 
-compiled_premier_results_FDR <- 
-  lapply(names(results.premier), function(res) {
-    contrasts <- results.premier[[res]][["contrasts"]]
+compiled_results_FDR <- 
+  lapply(names(results), function(res) {
+    contrasts <- results[[res]][["contrasts"]]
     return(contrasts)
   })
 
-compiled_premier_results_FDR <- data.table::rbindlist(compiled_premier_results_FDR)
-compiled_premier_results_FDR <- compiled_premier_results_FDR %>% mutate(FDR.lme = p.adjust(p.value), FDR.perm = p.adjust(p.value.permutation.test))
+compiled_results_FDR <- data.table::rbindlist(compiled_results_FDR)
+compiled_results_FDR <- compiled_results_FDR %>% mutate(FDR.lme = p.adjust(p.value), FDR.perm = p.adjust(p.value.permutation.test))
+cp_view <- compiled_results_FDR %>% select(Name , contrast , estimate , lower.CL , upper.CL , p.value , FDR.lme , p.value.permutation.test,  FDR.perm )
 
-saveRDS(compiled_premier_results_FDR, file.path(out_dir, "premier_compiled_results_FDR_hpc_run.rds"))
+saveRDS(compiled_results_FDR, file.path(out_dir, "premier_compiled_results_FDR_hpc_run.rds"))
 
-
-premier_errorbar_plot_R <- compiled_premier_results_FDR %>%  ## ---- 
+premier_errorbar_plot_R <- compiled_results_FDR %>%  ## ---- 
 mutate(
   Significance = ifelse(FDR.lme < 0.05, "FDR < 0.05", "FDR ≥ 0.05")) %>% 
   ggplot(aes(estimate, Name)) +
@@ -293,7 +326,7 @@ mutate(
   ) +
   geom_point(
     aes(color = Significance),
-    size = 1.5
+    size = 1.25
   ) +
   scale_color_manual(
     values = c(
@@ -301,26 +334,25 @@ mutate(
       "FDR ≥ 0.05" = "black"
     )
   ) +
-  scale_x_continuous(breaks = seq(-24, 24, by = 2)) + 
+  scale_x_continuous(breaks = seq(-26, 26, by = 2)) + 
   coord_cartesian(
-    xlim = range(seq(-24, 24, by = 2)),
+    xlim = range(seq(-26, 26, by = 2)),
     expand = TRUE
   ) +
   labs(
-    x = "H-Score Estimate",
+    x = "H-score estimate",
     y = "",
     color = "",
-    title = "Estimated Log Fold Changes and Confidence Intervals",
+    title = "Estimated Differences in H-score and Confidence Intervals",
     subtitle = "Premier Labs"
   ) +
   theme_bw() +
   theme(panel.grid.minor = element_blank())
 
-
 premier_errorbar_plot_R
 
-
-ggsave(plot = premier_errorbar_plot_R,file.path(out_dir, "premier_errorbar_20261020.pdf"), width = 8, height = 4)
+saveRDS(premier_errorbar_plot_R, file.path(out_dir, "premier_errorbar_plot_R_hpc_run.rds"))
+ggsave(plot = premier_errorbar_plot_R,file.path(out_dir, "premier_errorbar_20261119.pdf"), width = 8, height = 4)
 
 
 cat("\nAll done. Outputs written to:\n  ", out_dir, "\n  ", plot_dir, "\n", sep = "")
