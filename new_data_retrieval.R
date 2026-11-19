@@ -5,7 +5,7 @@ library(readxl)
 
 ## VAI TMA SlIDE DATA
 
-dat <- read_csv("/varidata/researchtemp/collab/VialTrick-VBCS1423-OIC134-20250702/TMA_Core_measurements.csv")
+dat <- read_csv("~/TMA_Core_measurements.csv")
 # Remove these images as they're pilot data 
 # 243494	Vial
 # 243495	Full volume
@@ -46,20 +46,20 @@ final_data <- final_data %>% mutate(
 )
 # final_data
 final_data$Tissue_Type <- final_data$Name
-saveRDS(final_data, "~/bbc-research/TURL_vial_trick_VBCS-1423/data/final_data.rds")
+saveRDS(final_data, "~/final_data.rds")
 # model data contains not groups with missing hscores and no groups with N < 4
 model_data <- final_data %>% filter(!is.na(`H-score`))
 model_data <- model_data %>% filter(!Name %in% c("A-2", "A-4")) #manually remove groups w/ small sample size
-saveRDS(model_data, "~/bbc-research/TURL_vial_trick_VBCS-1423/data/model_data.rds")
+saveRDS(model_data, "~/model_data.rds")
 
 
 ### ===== premier labs data ==========
 
-collab_df <- read_csv("/varidata/research/projects/pbc/primary/Lisa-JOH article materials for Vial trick/QuPath_Project_20260409/20260302_Collab_Batch_TMA_Measurements.csv", na = "NaN")
+collab_df <- read_csv("~/20260302_Collab_Batch_TMA_Measurements.csv", na = "NaN")
 collab_df$Name <- collab_df$`TMA Core`
 dat <- collab_df %>% mutate(Image = sub(".svs", "", Image))
 group_dat0 <- read_excel("data/group_dat.xlsx", col_names = F)
-group_dat <- read_csv("/varidata/research/projects/pbc/primary/Lisa-JOH article materials for Vial trick/QuPath_Project_20260409/Batch_Condition_Metadata.csv", col_names = T)
+group_dat <- read_csv("~/Batch_Condition_Metadata.csv", col_names = T)
 group_dat <- group_dat[group_dat$Batch == "Premier",]
 group_dat$Image <- sub(".svs", "", group_dat$Image)
 group_dat$Group <- group_dat$Condition
@@ -82,9 +82,9 @@ final_data <- final_data %>% mutate(
 # final_data
 final_data$Name <- final_data$`TMA Core`
 final_data$Tissue_Type <- final_data$Name
-saveRDS(final_data, "~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_final_data.rds")
+saveRDS(final_data, "~/premier_final_data.rds")
 # model data contains no groups with missing hscores and no groups with N < 4
 model_data <- final_data %>% filter(!is.na(`H-score`))
 model_data$Group <- factor(model_data$Group, c("Vial", "Full"))
 model_data$Num_Negative <- model_data$`Num Negative`
-saveRDS(model_data, "~/bbc-research/TURL_vial_trick_VBCS-1423/liz-project/data/premier_model_data.rds")
+saveRDS(model_data, "~/premier_model_data.rds")
