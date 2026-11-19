@@ -11,25 +11,31 @@
 **Methods:** 
 Our measurement was the H-score obtained from the image analysis described above. Within a tissue type, H-scores showed evidence of non-normality and noticeably different spread between standard vials (Full) and reduced volume vials (Vial), both important assumptions in statistical modelling. We assessed variance differences across groups and within tissue types using the Levene’s test (via car v.3.1-5). This tests if there is a significant difference in the spread of H-Score values across groups. We then fit non-parametric models that account for violations of variance assumptions that could produce biased estimates if using traditional parametric methods. 
 
-For site 1, we fit a linear mixed effects model per tissue type, using varIdent() to allow separate variances for the Full and Vial groups and including a random effect for repeated samples from the same patient. Site 2 did not contain repeated patient samples, so we fit a generalized least squares model adjusted for group as a fixed effect, again, including varIdent() to model group-specific variances. All models were fit with nlme v. 3.1-169, and performed well when analysing diagnostics from QQplots.  
+Statistical models include samples from cores of the same grid location across arrays. H-scores showed evidence of non-normality and noticeably different spread between the “full” and “vial” configurations, both important assumptions in statistical modelling. We assessed variance differences across groups and within core locations using the Levene’s test (via car v.3.1-5). This tests if there is a significant difference in the spread of H-score values across groups. We then fit non-parametric models that account for violations of variance assumptions that could produce biased estimates if using traditional parametric methods. We fit a linear mixed effects model per core location, using varIdent() [6] to allow separate variances for the two groups and including a random effect for repeated samples from the same tissue. All models were fit with nlme v. 3.1-169. Model assumptions were assessed using normal QQ plots of the standardized residuals which showed no substantial deviations from normality.   
 
-We perfomred a permutation test on the group predictor in each tissue-specific model to to assess whether group is associated with H-score (site 1 via PermTest() in pgirmess v. 2.0.3, site 2 via MKinfer v.1.4). To account for multiple comparisons across the two groups in 20 tissue types in site 1 (21 at site 2), we applied the Benjamini-Hochberg correction to all p-values [1].  
+For each core-specific model, we used a permutation test to assess the overall effect of group on H-score ( PermTest() in pgirmess v. 2.0.3 [7,8]. To account for multiple comparisons across the two groups in 20 tissue types in site 1 (21 at Site 2), we applied the Benjamini-Hochberg (FDR) correction to all p-values
 
 **Code Execution:**
 Code was generated to save figures and data to specific folders when running. Make sure to update sections with where data is stored or preferred storage location. 
 
 **Citations::**         
 
-[1] Chen SY, Feng Z, Yi X. A general introduction to adjustment for multiple comparisons. J Thorac Dis. 2017 Jun;9(6):1725-1729. doi: 10.21037/jtd.2017.05.34. PMID: 28740688; PMCID: PMC5506159. 
+[1] Taylor CR, Rudbeck L, Corporation D. Immunohistochemical staining methods. Sixth edition. ed. Denmark: DAKO Corporation; 2013. English. (IHC guidebooks).  
 
-[2] Giraudoux P (2024). pgirmess: Spatial Analysis and Data Mining for Field Ecologists. R package version 2.0.3, https://github.com/pgiraudoux/pgirmess. 
+[2]	Bankhead P, Loughrey MB, Fernandez JA, et al. QuPath: Open source software for digital pathology image analysis. Sci Rep. 2017 Dec 4;7(1):16878. 
 
-[3] Introduction to SAS. UCLA: Statistical Consulting Group. 
-from https://stats.oarc.ucla.edu/sas/modules/introduction-to-the-features-of-sas/ (accessed June 2, 2026).  
+[3]	Schmidt U, Weigert M, Broaddus C, et al., editors. Cell Detection with Star-Convex Polygons2018; Cham: Springer International Publishing; (Medical Image Computing and Computer Assisted Intervention – MICCAI 2018. 
 
-[4] Kohl M (2026). MKinfer: Inferential Statistics. R package version 1.4, https://github.com/stamats/MKinfer.
+[4]	McCarty KS, Jr., Szabo E, Flowers JL, et al. Use of a monoclonal anti-estrogen receptor antibody in the immunohistochemical evaluation of human tumors. Cancer Res. 1986 Aug;46(8 Suppl):4244s-4248s. 
 
-[5] Price P, Ganugapati U, Gatalica Z, Kakadekar A, Macpherson J, Quenneville L, Rees H, Slodkowska E, Suresh J, Yu D, Lim HJ, Torlakovic EE. Reinventing Nuclear Histo-score Utilizing Inherent Morphologic Cutoffs: Blue-brown Color H-score (BBC-HS). Appl Immunohistochem Mol Morphol. 2023 Aug 1;31(7):500-506. doi: 10.1097/PAI.0000000000001095. Epub 2023 Jan 10. PMID: 36625446; PMCID: PMC10396076.
+[5]	Price P, Ganugapati U, Gatalica Z, et al. Reinventing Nuclear Histo-score Utilizing Inherent Morphologic Cutoffs: Blue-brown Color H-score (BBC-HS). Appl Immunohistochem Mol Morphol. 2023 Aug 1;31(7):500-506. 
 
-[6] Venables WN, Ripley BD (2002). Modern Applied Statistics with S, Fourth edition. Springer, New York. ISBN 0-387-95457-0, https://www.stats.ox.ac.uk/pub/MASS4/.
+[6]	Pinheiro J, Bates D, Team RC. nlme: Linear and Nonlinear Mixed Effects Models doi:10.32614/CRAN.package.nlme. R package version 3.1-171 2026. 
 
+[7]	Giraudoux P. pgirmess: Spatial Analysis and Data Mining for Field Ecologists. R package version 2.0.3. 2024. 
+
+[8]	Kohl M. MKinfer: Inferential Statistics. R package version 1.4. 2026. 
+
+[9]	Chen SY, Feng Z, Yi X. A general introduction to adjustment for multiple comparisons. J Thorac Dis. 2017 Jun;9(6):1725-1729. 
+
+[10]	Grit JL, Turner L, Essenburg CJ, et al. Ex Vivo Patient-Derived Explant Model for Neurofibromatosis Type 1–Related Cutaneous Neurofibromas. Journal of Investigative Dermatology. 2024;144(9):2052-2065.e8. 
