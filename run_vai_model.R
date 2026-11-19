@@ -28,8 +28,8 @@ suppressPackageStartupMessages({
 
 })
 set.seed(666)
-out_dir  <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/data_vai"
-plot_dir <- "~/bbc-research/TURL_vial_trick_VBCS-1423/lme_model_final/plots_vai"
+out_dir  <- "~/data_vai"
+plot_dir <- "~/plots_vai"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(plot_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -40,12 +40,12 @@ cols <- c("Full" = "#1b9e77", "Vial" = "#d95f02")
 # ------------------------------------------------------------
 # Read in and clean VAI data
 # ------------------------------------------------------------
-dat_vai <- read_csv("/varidata/researchtemp/collab/VialTrick-VBCS1423-OIC134-20250702/TMA_Core_measurements.csv")
+dat_vai <- read_csv("~/TMA_Core_measurements.csv")
 
 # remove .svs to create vial vs. full volume groups
 dat_vai <- dat_vai %>% mutate(Group_num = sub(".svs", "", Image)) %>% relocate(Group_num)
 
-group_dat_vai <- read_excel("~/bbc-research/TURL_vial_trick_VBCS-1423/data/group_dat.xlsx", col_names = FALSE)
+group_dat_vai <- read_excel("~/group_dat.xlsx", col_names = FALSE)
 colnames(group_dat_vai) <- c("External Case Id", "Stain", "Group_num", "Slide", "Group")
 group_dat_vai <- group_dat_vai %>% dplyr::select("External Case Id", "Group_num", "Group", "Slide")
 
